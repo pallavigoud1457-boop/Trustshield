@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TrustShield Lite</title>
+</head>
+
+<body style="font-family: Arial; background:#0f172a; color:white; text-align:center; padding:40px;">
+
+    <h1>🛡️ TrustShield Lite</h1>
+    <p style="color:#94a3b8;">Protecting Telugu Users from Digital Scams using Voice Alerts</p>
+<p style="color:#94a3b8;">Helping elderly users avoid digital fraud using simple explanations and voice alerts</p>
+
+    <form method="POST">
+        <textarea name="message" rows="5" cols="50" 
+        placeholder="Paste suspicious message here..."
+        style="padding:10px; border-radius:10px;"></textarea><br><br>
+
+        <button type="submit" style="padding:10px 20px; border-radius:8px; background:#22c55e; border:none;">
+            Check Message
+        </button>
+    </form>
+
+    <br>
+{% if result %}
+
+<h2 style="padding:10px; border-radius:10px; display:inline-block;
+background:
+{% if result == 'Scam' %} red
+{% elif result == 'Suspicious' %} orange
+{% else %} green
+{% endif %};">
+{{ result }}
+</h2>
+
+{% if reasons %}
+<p>⚠️ Detected:</p>
+<ul>
+{% for r in reasons %}
+<li>{{ r }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<br><br>
+
+<button onclick="speakEnglish('{{ result }}')" 
+style="padding:10px; margin:5px;">
+🔊 English
+</button>
+
+<button onclick="speakTelugu('{{ result }}')" 
+style="padding:10px; margin:5px;">
+🔊 Telugu
+</button>
+
+{% endif %}
+  
+<script>
+function speakEnglish(result) {
+    window.speechSynthesis.cancel();
+
+    // get message from textarea
+    let text = document.querySelector("textarea").value.toLowerCase();
+
+    let msg = "";
+
+    if(result == "Scam"){
+        if (text.includes("call")) {
+            msg = "This is a scam. Do not call this number.";
+        } 
+        else if (text.includes("http") || text.includes("link")) {
+            msg = "This is a scam. Do not click the link.";
+        } 
+        else if (text.includes("otp")) {
+            msg = "This is a scam. Do not share your OTP.";
+        } 
+        else {
+            msg = "This is a scam. Please be careful.";
+        }
+    } 
+    else if(result == "Suspicious"){
+        msg = "This message looks suspicious. Please be careful.";
+    } 
+    else {
+        msg = "This message looks safe.";
+    }
+
+    let speech = new SpeechSynthesisUtterance(msg);
+    speech.lang = "en-US";
+
+    speechSynthesis.speak(speech);
+}
+
+
+    
+function speakTelugu(result, reasons) {
+    let msg = "";
+
+    if(result == "Scam"){
+        if (reasons.includes("unknown call request")) {
+            msg = "ఇది మోసం. ఈ నంబర్ కి కాల్ చేయకండి.";
+        } 
+        else if (reasons.includes("suspicious link")) {
+            msg = "ఇది మోసం. లింక్ క్లిక్ చేయకండి.";
+        } 
+        else if (reasons.includes("otp")) {
+            msg = "ఇది మోసం. OTP ఇవ్వకండి.";
+        } 
+        else {
+            msg = "ఇది మోసం కావచ్చు. జాగ్రత్తగా ఉండండి.";
+        }
+    } 
+    else if(result == "Suspicious"){
+        msg = "ఇది అనుమానాస్పదం. జాగ్రత్తగా ఉండండి.";
+    } 
+    else {
+        msg = "ఇది సురక్షితం.";
+    }
+
+    let speech = new SpeechSynthesisUtterance(msg);
+    speech.lang = "te-IN";
+    speechSynthesis.speak(speech);
+}
+      
+</script>
+        
+
+</body>
+</html>
